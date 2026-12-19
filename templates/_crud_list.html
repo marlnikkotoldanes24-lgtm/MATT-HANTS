@@ -1,0 +1,63 @@
+{# Shared list page. Expects: cfg, key, rows, fields, values #}
+<header class="page-head">
+  <div>
+    <h1>{{ cfg.title }}</h1>
+    <p>{{ rows | length }} record{{ '' if rows | length == 1 else 's' }}</p>
+  </div>
+  <input type="search" id="table-filter" class="filter" placeholder="Filter {{ cfg.title | lower }}" aria-label="Filter table">
+</header>
+
+<details class="panel add-panel">
+  <summary class="btn">Add {{ cfg.singular }}</summary>
+  <form method="post" action="{{ url_for('add_view', entity=key) }}">
+    {% include '_form.html' %}
+    <div class="form-actions"><button type="submit" class="btn primary">Save {{ cfg.singular }}</button></div>
+  </form>
+</details>
+
+<div class="panel table-wrap">
+  <table id="data-table">
+    <thead>
+      <tr>
+        {% for col, label, kind in cfg.columns %}<th>{{ label }}</th>{% endfor %}
+        <th class="actions-col">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in rows %}
+      <tr class="{{ 'low-row' if row.low }}">
+        {% for col, label, kind in cfg.columns %}
+          {% set v = row[col] %}
+          <td class="{{ 'num' if kind in ('peso',) }}">
+            {% if kind == 'peso' %}{{ v | peso }}
+            {% elif kind == 'date' %}{{ v | fmtdate }}
+            {% elif kind == 'datetime' %}{{ v | fmtdatetime }}
+            {% elif kind == 'badge' %}<span class="badge {{ v | lower | replace(' ', '-') }}">{{ v }}</span>
+            {% elif kind == 'bool' %}{{ 'Yes' if v else 'No' }}
+            {% elif kind == 'stock' %}{{ v }}{% if row.low %} <span class="badge low">Low</span>{% endif %}
+            {% else %}{{ v if v is not none else '-' }}{% endif %}
+          </td>
+        {% endfor %}
+        <td class="actions">
+          <a class="btn small" href="{{ url_for('edit_view', entity=key, record_id=row[cfg.pk]) }}">Edit</a>
+          <form method="post" action="{{ url_for('delete_view', entity=key, record_id=row[cfg.pk]) }}"
+                onsubmit="return confirm('Delete this {{ cfg.singular }}? This cannot be undone.');">
+            <button type="submit" class="btn small danger">Delete</button>
+          </form>
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="{{ cfg.columns | length + 1 }}" class="empty">No {{ cfg.title | lower }} yet. Use "Add {{ cfg.singular }}" to create the first one.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<script>
+  document.getElementById('table-filter').addEventListener('input', function () {
+    var q = this.value.toLowerCase();
+    document.querySelectorAll('#data-table tbody tr').forEach(function (tr) {
+      tr.style.display = tr.textContent.toLowerCase().indexOf(q) === -1 ? 'none' : '';
+    });
+  });
+</script>

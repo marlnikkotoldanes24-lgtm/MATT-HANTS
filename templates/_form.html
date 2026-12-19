@@ -1,0 +1,31 @@
+{# Shared form fields. Expects: fields, values #}
+<div class="form-grid">
+  {% for f in fields %}
+  <label class="field {{ 'wide' if f.name in ('address',) }}">
+    <span>{{ f.label }}{% if not f.required %} <em>(optional)</em>{% endif %}</span>
+    {% if f.type == 'select' %}
+      {% set current = values.get(f.name, f.get('default', '')) %}
+      <select name="{{ f.name }}" id="{{ f.name }}" {{ 'required' if f.required }}>
+        {% if not f.required %}
+          <option value="">{{ f.get('blank', 'None') }}</option>
+        {% elif current == '' %}
+          <option value="" disabled selected>Select {{ f.label | lower }}</option>
+        {% endif %}
+        {% for value, label, attrs in f.options %}
+          <option value="{{ value }}" {% for k, v in attrs.items() %}data-{{ k }}="{{ v }}" {% endfor %}{{ 'selected' if value == current }}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    {% else %}
+      <input type="{{ f.type }}" name="{{ f.name }}" id="{{ f.name }}"
+             value="{{ values.get(f.name, f.get('default', '')) }}"
+             {{ 'required' if f.required }}
+             {% if f.step %}step="{{ f.step }}"{% endif %}
+             {% if f.min is defined %}min="{{ f.min }}"{% endif %}>
+    {% endif %}
+  </label>
+  {% endfor %}
+</div>
+{% if key == 'sales' %}
+  <p class="calc-note">Total: <strong id="sale-total">₱0.00</strong>
+    <span>unit price x quantity - discount. It is calculated again by the server and stock is reduced automatically.</span></p>
+{% endif %}

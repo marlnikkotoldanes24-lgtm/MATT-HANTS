@@ -1,0 +1,14 @@
+{# Shared edit page. Expects: cfg, key, fields, values, record_id #}
+<header class="page-head">
+  <div>
+    <h1>Edit {{ cfg.singular }} #{{ record_id }}</h1>
+    <p><a href="{{ url_for('list_view', entity=key) }}">Back to {{ cfg.title | lower }}</a></p>
+  </div>
+</header>
+<form method="post" class="panel">
+  {% include '_form.html' %}
+  <div class="form-actions">
+    <button type="submit" class="btn primary">Save changes</button>
+    <a class="btn" href="{{ url_for('list_view', entity=key) }}">Cancel</a>
+  </div>
+</form>

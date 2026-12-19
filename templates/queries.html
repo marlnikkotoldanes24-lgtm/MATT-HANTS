@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}SQL demo queries{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div><h1>SQL demo queries</h1><p>The three required queries, executed live against <code>pharmacy_management_db</code></p></div>
+</header>
+
+{% for q in results %}
+<section class="panel query">
+  <h2>{{ q.title }}</h2>
+  <p>{{ q.description }} <strong>{{ q.rows | length }} row{{ '' if q.rows | length == 1 else 's' }}.</strong></p>
+  <pre class="sql">{{ q.sql }}</pre>
+  <div class="table-wrap">
+    <table>
+      <thead><tr>{% for c in q.columns %}<th>{{ c }}</th>{% endfor %}</tr></thead>
+      <tbody>
+        {% for row in q.rows %}
+        <tr>{% for c in q.columns %}<td>{{ row[c] | cell }}</td>{% endfor %}</tr>
+        {% else %}
+        <tr><td class="empty">The query returned no rows.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endfor %}
+{% endblock %}

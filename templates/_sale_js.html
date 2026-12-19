@@ -1,0 +1,15 @@
+<script>
+  (function () {
+    var med = document.getElementById('medicine_id'), qty = document.getElementById('quantity_sold'),
+        disc = document.getElementById('discount_amount'), out = document.getElementById('sale-total');
+    if (!med || !out) return;
+    function update() {
+      var opt = med.options[med.selectedIndex];
+      var price = opt && opt.dataset.price ? parseFloat(opt.dataset.price) : 0;
+      var total = Math.max(price * (parseInt(qty.value, 10) || 0) - (parseFloat(disc.value) || 0), 0);
+      out.textContent = '\u20b1' + total.toLocaleString('en-PH', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+    }
+    [med, qty, disc].forEach(function (el) { el.addEventListener('input', update); });
+    update();
+  })();
+</script>

@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Pharmacy Management{% endblock %} | USANT Pharmacy</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="brand-mark">Rx</span>
+      <div>
+        <strong>USANT Pharmacy</strong>
+        <small>Inventory and sales</small>
+      </div>
+    </div>
+    <nav>
+      {% set here = request.path %}
+      <a href="{{ url_for('dashboard') }}" class="{{ 'active' if here == '/' }}">Dashboard</a>
+      <a href="{{ url_for('list_view', entity='medicines') }}" class="{{ 'active' if here.startswith('/medicines') }}">Medicines</a>
+      <a href="{{ url_for('list_view', entity='sales') }}" class="{{ 'active' if here.startswith('/sales') }}">Sales</a>
+      <a href="{{ url_for('list_view', entity='customers') }}" class="{{ 'active' if here.startswith('/customers') }}">Customers</a>
+      <a href="{{ url_for('list_view', entity='suppliers') }}" class="{{ 'active' if here.startswith('/suppliers') }}">Suppliers</a>
+      <a href="{{ url_for('list_view', entity='employees') }}" class="{{ 'active' if here.startswith('/employees') }}">Employees</a>
+      <a href="{{ url_for('queries') }}" class="{{ 'active' if here.startswith('/queries') }}">SQL demo queries</a>
+    </nav>
+    <p class="sidebar-foot">CS 211 &amp; CS 214 final project</p>
+  </aside>
+
+  <main class="content">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, message in messages %}
+        <div class="flash {{ category }}" role="status">{{ message }}</div>
+      {% endfor %}
+    {% endwith %}
+
+    {% if db_error %}
+      <div class="flash error">
+        Could not reach the database. Check the settings in <code>db.py</code>, make sure MySQL is running and
+        that <code>Pharmacy_Database.sql</code> has been imported. <br><small>{{ db_error }}</small>
+      </div>
+    {% endif %}
+
+    {% block content %}{% endblock %}
+  </main>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div><h1>Dashboard</h1><p>Stock, people and sales at a glance</p></div>
+</header>
+
+<section class="cards">
+  <a class="card" href="{{ url_for('list_view', entity='medicines') }}"><span class="card-value">{{ stats.medicines }}</span><span class="card-label">Medicines in inventory</span></a>
+  <a class="card alert {{ 'on' if stats.low_stock }}" href="{{ url_for('queries') }}"><span class="card-value">{{ stats.low_stock }}</span><span class="card-label">Low-stock alerts</span></a>
+  <a class="card" href="{{ url_for('list_view', entity='suppliers') }}"><span class="card-value">{{ stats.suppliers }}</span><span class="card-label">Suppliers</span></a>
+  <a class="card" href="{{ url_for('list_view', entity='customers') }}"><span class="card-value">{{ stats.customers }}</span><span class="card-label">Customers</span></a>
+  <a class="card revenue" href="{{ url_for('list_view', entity='sales') }}"><span class="card-value">{{ stats.revenue | peso }}</span><span class="card-label">Total sales revenue</span></a>
+</section>
+
+<h2 class="section-title">Recent transactions</h2>
+<div class="panel table-wrap">
+  <table>
+    <thead><tr><th>Sale</th><th>Date</th><th>Customer</th><th>Medicine</th><th>Qty</th><th>Total</th><th>Payment</th></tr></thead>
+    <tbody>
+      {% for r in recent %}
+      <tr>
+        <td>#{{ r.sale_id }}</td><td>{{ r.sale_date | fmtdatetime }}</td>
+        <td>{{ r.customer or 'Walk-in customer' }}</td><td>{{ r.medicine_name }}</td>
+        <td>{{ r.quantity_sold }}</td><td class="num">{{ r.total_amount | peso }}</td><td>{{ r.payment_method }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="7" class="empty">No sales recorded yet. Record the first one on the Sales page.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
